@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UniGuard - Lost &amp; Found</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="../../shared/notif-widget.css">
+</head>
+<body>
+  <div class="dashboard-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div>
+        <div class="brand-header">
+          <div class="brand-logo">
+            <img src="../../images/logo.png" alt="" class="logopng">
+          </div>
+          <div class="brand-text">
+            <h2>UniGuard Security</h2>
+            <p>Student Portal</p>
+          </div>
+        </div>
+
+        <nav class="nav-menu">
+          <span class="menu-label">STUDENT SERVICES</span>
+          <a href="../dashboard/index.html" class="nav-item"><i class="fa-solid fa-house"></i> Dashboard</a>
+          <a href="lostFound.html" class="nav-item active"><i class="fa-solid fa-box-archive"></i> Lost &amp; Found</a>
+          <a href="../vehiclePass/vehiclePass.html" class="nav-item"><i class="fa-solid fa-car"></i> Vehicle Pass</a>
+          <a href="../reportIncident/reportIncident.html" class="nav-item"><i class="fa-solid fa-phone-volume"></i> Emergency Contact</a>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="btn-logout" onclick="if(window.Auth){Auth.logout();}else{window.location.href='../loginPage.html';}"><i class="fa-solid fa-power-off"></i> LOGOUT</button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-wrapper">
+
+      <header class="topbar">
+        <div class="welcome-greet">
+          <div class="welcome-icon"><i class="fa-solid fa-sun"></i></div>
+          <div class="welcome-text">
+            <span class="welcome-hi">Good day,</span>
+            <span class="welcome-name" id="topbar-welcome-name">Student</span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="time-display">
+            <span id="current-time" class="time-text">--:--:-- PM</span>
+            <span id="current-date" class="date-text">-- ---- ----</span>
+          </div>
+
+          <div class="notification-icon">
+            <i class="fa-regular fa-bell"></i>
+            <span class="badge" style="display:none;">0</span>
+          </div>
+
+          <a href="../myprofile.html" class="user-profile-link">
+          <div class="user-profile">
+            <img src="../../images/default-avatar.png" alt="Profile Avatar" class="avatar" id="topbar-avatar" onerror="this.src='https://ui-avatars.com/api/?name=Student&background=2563eb&color=fff'">
+            <div class="user-info">
+              <span class="user-name" id="topbar-user-name">Loading...</span>
+              <span class="user-role">STUDENT</span>
+            </div>
+          </div>
+          </a>
+        </div>
+      </header>
+
+      <div class="dashboard-content">
+
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Lost &amp; Found</h1>
+          </div>
+          <div style="display:flex; gap:0.75rem;">
+            <button class="btn-primary" onclick="openReportModal('lost')">
+              <i class="fa-solid fa-box-open"></i> Report Lost Item
+            </button>
+          </div>
+        </div>
+
+        <!-- FOUND ITEM HANDOVER NOTICE -->
+        <div class="marshal-notice-banner" style="display:flex; align-items:flex-start; gap:0.85rem; background:#eff6ff; border:1px solid #bfdbfe; border-left:4px solid #2563eb; border-radius:10px; padding:0.95rem 1.15rem; margin-bottom:1.25rem; color:#1e3a8a;">
+          <i class="fa-solid fa-building-shield" style="font-size:1.25rem; color:#2563eb; margin-top:2px; flex-shrink:0;"></i>
+          <div style="font-size:0.86rem; line-height:1.45;">
+            <strong style="display:block; font-size:0.9rem; margin-bottom:2px;">Found an item within the campus premises?</strong>
+            If you find any lost belongings on campus, please hand them over physically to the <strong>Marshal Office</strong>. Campus Security Officers (JSO) will record and publish found items to the feed below.
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-label">MY LOST REPORTS</span>
+            <div class="stat-value"><span class="stat-num blue" id="total-reports">0</span> <span class="stat-text">Submitted</span></div>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">UNDER JSO REVIEW</span>
+            <div class="stat-value"><span class="stat-num orange" id="pending-reports">0</span> <span class="stat-text">Searching</span></div>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">FOUND / RESOLVED</span>
+            <div class="stat-value"><span class="stat-num green" id="claimed-reports">0</span> <span class="stat-text">Ready / Collected</span></div>
+          </div>
+        </div>
+
+        <!-- PUBLIC FEED SECTION (FOUND ITEMS POSTED BY JSO ONLY) -->
+        <div class="feed-card">
+          <div class="feed-header">
+            <div class="feed-title">
+              <i class="fa-solid fa-bullhorn"></i>
+              <h3>Found Items Feed (Marshal Office)</h3>
+            </div>
+            <span class="feed-subtitle">Only found items posted by Campus Security (JSO) appear here. Spot your item? Submit a claim to collect it at the Marshal Office.</span>
+          </div>
+
+          <div class="feed-grid" id="public-feed-grid">
+            <!-- Dynamically populated by lostFound.js -->
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div class="table-header">
+            <h3>MY LOST ITEM REPORTS</h3>
+            <div class="table-search">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="lf-search-input" onkeyup="filterTable()" placeholder="Filter by item name or category...">
+            </div>
+          </div>
+
+          <div class="my-reports-grid" id="lf-reports-grid">
+            <!-- Dynamically populated by JS -->
+          </div>
+        </div>
+
+      </div>
+
+      <footer class="footer">
+        <div><i class="fa-solid fa-shield"></i> UNIGUARD SECURITY MANAGEMENT SYSTEM</div>
+        <div>UNIVERSITY OF COLOMBO, SRI LANKA</div>
+        <div>&copy; All rights reserved</div>
+      </footer>
+
+    </main>
+
+  </div>
+
+  <!-- REPORT LOST / FOUND ITEM MODAL -->
+  <div class="modal-overlay" id="reportModal">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3 id="reportModalTitle"><i class="fa-solid fa-box-open"></i> Report Lost Item</h3>
+        <button class="close-btn" onclick="closeModal('reportModal')">&times;</button>
+      </div>
+      <form id="reportForm" onsubmit="handleReportSubmit(event)">
+        <input type="hidden" id="report-type" value="lost">
+
+        <div class="form-group">
+          <label>Item Name</label>
+          <input type="text" id="item-name" placeholder="e.g., Black Wallet, USB Drive" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Category</label>
+            <select id="item-category" required>
+              <option value="">-- Select Category --</option>
+              <option value="Electronics">Electronics</option>
+              <option value="Documents / ID Cards">Documents / ID Cards</option>
+              <option value="Bags &amp; Wallets">Bags &amp; Wallets</option>
+              <option value="Clothing">Clothing</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label id="location-date-label">Date</label>
+            <input type="date" id="item-date" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label id="location-label">Last Seen Location</label>
+          <input type="text" id="item-location" placeholder="e.g., UCSC Library, 2nd Floor" required>
+        </div>
+
+        <div class="form-group">
+          <label>Description</label>
+          <textarea id="item-description" rows="3" placeholder="Provide additional details to help identify the item..." required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Photo (Optional)</label>
+          <div class="photo-upload-wrapper">
+            <div class="photo-upload-box" id="photo-preview-box">
+              <i class="fa-solid fa-image"></i>
+            </div>
+            <div class="photo-upload-controls">
+              <input type="file" id="item-photo" accept="image/*" style="display:none;" onchange="handlePhotoSelect(event)">
+              <button type="button" class="btn-secondary" onclick="document.getElementById('item-photo').click()">
+                <i class="fa-solid fa-camera"></i> Choose Photo
+              </button>
+              <span class="photo-upload-hint">JPG or PNG, helps others identify the item.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" onclick="closeModal('reportModal')">Cancel</button>
+          <button type="submit" class="btn-primary" id="reportSubmitBtn">Submit Report</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- REPORT DETAILS MODAL -->
+  <div class="modal-overlay" id="detailsModal">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-circle-info"></i> Report Details</h3>
+        <button class="close-btn" onclick="closeModal('detailsModal')">&times;</button>
+      </div>
+      <div id="details-modal-body">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- CLAIM ITEM MODAL -->
+  <div class="modal-overlay" id="claimModal">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3 id="claimModalTitle"><i class="fa-solid fa-hand"></i> Claim This Item</h3>
+        <button class="close-btn" onclick="closeModal('claimModal')">&times;</button>
+      </div>
+      <form id="claimForm" onsubmit="handleClaimSubmit(event)">
+        <input type="hidden" id="claim-item-id">
+        <div class="form-group">
+          <label>Item Name</label>
+          <input type="text" id="claim-item-name" readonly style="background:#f8fafc; font-weight:700;">
+        </div>
+        <div class="form-group">
+          <label>Proof of Ownership / Distinguishing Notes <span style="color:#ef4444;">*</span></label>
+          <textarea id="claim-notes" rows="3" placeholder="Describe unique features, contents, serial numbers, or marks that prove this item belongs to you..." required></textarea>
+        </div>
+        <div class="form-group">
+          <label>Contact Phone (Optional)</label>
+          <input type="tel" id="claim-phone" placeholder="e.g. 077 123 4567">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" onclick="closeModal('claimModal')">Cancel</button>
+          <button type="submit" class="btn-primary" id="claimSubmitBtn">Submit Claim</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="../../../auth.js"></script>
+  <script src="lostFound.js"></script>
+  <script src="../../shared/notif-widget.js"></script>
+<script>
+
+function updateGreeting() {
+  const elements = document.querySelectorAll(".welcome-hi");
+  if (!elements.length) return;
+  const hour = new Date().getHours();
+  let greetingText = "Good morning";
+  if (hour >= 12 && hour < 17) {
+    greetingText = "Good afternoon";
+  } else if (hour >= 17) {
+    greetingText = "Good evening";
+  }
+  elements.forEach((el) => {
+    const text = el.textContent || "";
+    const hasComma = text.trim().endsWith(",");
+    el.textContent = greetingText + (hasComma ? "," : "");
+  });
+}
+
+(function() { if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", updateGreeting); } else { updateGreeting(); } })();
+</script>
+</body>
+</html>
