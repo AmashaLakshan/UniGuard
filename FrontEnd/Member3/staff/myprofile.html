@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UniGuard - My Profile (Staff)</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <link rel="stylesheet" href="dashboard/styles.css">
+  <link rel="stylesheet" href="../shared/notif-widget.css">
+
+  <style>
+    .profile-layout {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    .profile-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 1.5rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .hero-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .avatar-wrapper {
+      position: relative;
+      margin-bottom: 1rem;
+      cursor: pointer;
+      display: inline-block;
+    }
+
+    .avatar-large-img {
+      width: 104px;
+      height: 104px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #e2e8f0;
+      display: block;
+      background: #e2e8f0;
+      transition: opacity 0.2s;
+    }
+
+    .avatar-wrapper:hover .avatar-large-img {
+      opacity: 0.85;
+    }
+
+    .avatar-edit-badge {
+      position: absolute;
+      bottom: 2px;
+      left: 2px;
+      width: 28px;
+      height: 28px;
+      background: #2563eb;
+      color: #ffffff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+
+    .status-badge {
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 0.2rem 0.5rem;
+      border-radius: 12px;
+      text-transform: uppercase;
+      border: 2px solid #ffffff;
+      background: #d1fae5;
+      color: #047857;
+    }
+
+    .user-fullname {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .user-designation {
+      display: inline-block;
+      margin-top: 0.35rem;
+      font-size: 0.725rem;
+      font-weight: 700;
+      color: var(--primary-blue);
+      background: var(--primary-light-blue);
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+    }
+
+    .user-empid {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.4rem;
+      font-weight: 700;
+    }
+
+    .notice-box {
+      margin-top: 1.5rem;
+      background: #f8fafc;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.85rem;
+      font-size: 0.725rem;
+      color: var(--text-muted);
+      display: flex;
+      gap: 0.5rem;
+      text-align: left;
+      line-height: 1.4;
+    }
+
+    .profile-tabs {
+      display: flex;
+      gap: 0.5rem;
+      border-bottom: 2px solid #e2e8f0;
+      margin-bottom: 1.25rem;
+    }
+
+    .profile-tab {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      padding: 0.65rem 1.1rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.2s;
+    }
+
+    .profile-tab.active {
+      color: var(--primary-blue);
+      border-bottom-color: var(--primary-blue);
+    }
+
+    .profile-tab:hover:not(.active) {
+      color: #0f172a;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .form-alert {
+      padding: 0.75rem 1rem;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      display: none;
+    }
+
+    .form-alert.success {
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid #bbf7d0;
+      display: block;
+    }
+
+    .form-alert.error {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      display: block;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.25rem;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .field-group label {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .field-group input[readonly] {
+      background: #f8fafc;
+      border: 1px solid var(--border-color);
+      color: var(--text-dark);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 0.65rem 0.85rem;
+      border-radius: 6px;
+      cursor: not-allowed;
+      outline: none;
+      width: 100%;
+    }
+
+    .field-group input:not([readonly]) {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      color: var(--text-dark);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 0.65rem 0.85rem;
+      border-radius: 6px;
+      outline: none;
+      width: 100%;
+      transition: border-color 0.2s;
+    }
+
+    .field-group input:not([readonly]):focus {
+      border-color: var(--primary-blue);
+    }
+
+    .profile-save-row {
+      margin-top: 1.5rem;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    @media (max-width: 900px) {
+      .profile-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .info-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div>
+        <div class="brand-header">
+          <div class="brand-logo">
+            <img src="../images/logo.png" alt="" class="logopng">
+          </div>
+          <div class="brand-text">
+            <h2>UniGuard Security</h2>
+            <p>Staff Portal</p>
+          </div>
+        </div>
+
+        <nav class="nav-menu">
+          <span class="menu-label">STAFF SERVICES</span>
+          <a href="dashboard/index.html" class="nav-item"><i class="fa-solid fa-house"></i> Dashboard</a>
+          <a href="lostFound/lostFound.html" class="nav-item"><i class="fa-solid fa-box-archive"></i> Lost &amp; Found</a>
+          <a href="vehiclePass/vehiclePass.html" class="nav-item"><i class="fa-solid fa-car"></i> Vehicle Pass</a>
+          <a href="reportIncident/reportIncident.html" class="nav-item"><i class="fa-solid fa-phone-volume"></i> Emergency Contact</a>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="btn-logout" onclick="if(window.Auth){Auth.logout();}else{window.location.href='../loginPage.html';}"><i class="fa-solid fa-power-off"></i> LOGOUT</button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-wrapper">
+
+      <header class="topbar">
+        <div class="welcome-greet">
+          <div class="welcome-icon"><i class="fa-solid fa-sun"></i></div>
+          <div class="welcome-text">
+            <span class="welcome-hi">Good day,</span>
+            <span class="welcome-name" id="topbar-welcome-name">Staff</span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="time-display">
+            <span id="current-time" class="time-text">--:--:-- PM</span>
+            <span id="current-date" class="date-text">-- ---- ----</span>
+          </div>
+
+          <div class="notification-icon">
+            <i class="fa-regular fa-bell"></i>
+            <span class="badge" style="display:none;">0</span>
+          </div>
+
+          <a href="myprofile.html" class="user-profile-link">
+            <div class="user-profile">
+              <img src="../images/default-avatar.png" alt="Profile Avatar" class="avatar" id="topbar-avatar" onerror="this.src='https://ui-avatars.com/api/?name=Staff&background=2563eb&color=fff'">
+              <div class="user-info">
+                <span class="user-name" id="topbar-user-name">Loading...</span>
+                <span class="user-role">STAFF</span>
+              </div>
+            </div>
+          </a>
+        </div>
+      </header>
+
+      <div class="dashboard-content">
+
+        <div class="page-header" style="margin-bottom: 1.25rem;">
+          <div>
+            <h1 style="font-size: 1.35rem; font-weight: 800; color: #0f172a;">My Profile</h1>
+            <p style="font-size: 0.78rem; color: var(--text-muted);">View and manage your university staff profile credentials and contact details.</p>
+          </div>
+        </div>
+
+        <div class="profile-layout">
+
+          <!-- LEFT: HERO PROFILE CARD -->
+          <div class="profile-card hero-card">
+            <div class="avatar-wrapper" id="avatarClickWrap" title="Click to upload profile photo">
+              <img src="../images/default-avatar.png" alt="Profile Avatar" class="avatar-large-img" id="hero-avatar" onerror="this.src='https://ui-avatars.com/api/?name=Staff&background=2563eb&color=fff'">
+              <div class="avatar-edit-badge"><i class="fa-solid fa-camera"></i></div>
+              <span class="status-badge" id="hero-status">ACTIVE</span>
+            </div>
+            <input type="file" id="avatarFileInput" accept="image/png, image/jpeg, image/jpg, image/webp" hidden>
+
+            <h2 class="user-fullname" id="hero-fullname">Loading...</h2>
+            <span class="user-designation" id="hero-designation">University Staff</span>
+            <p class="user-empid" id="hero-id">ID: --</p>
+
+            <div class="notice-box">
+              <span>🔒 <strong>Note:</strong> Official appointment details (Name, Staff ID, Department, and Designation) are administered centrally by the University.</span>
+            </div>
+          </div>
+
+          <!-- RIGHT: DETAILS & SECURITY TABS -->
+          <div class="profile-card">
+            <div class="profile-tabs">
+              <button type="button" class="profile-tab active" data-tab="details">
+                <i class="fa-solid fa-address-card"></i> Official &amp; Contact Details
+              </button>
+              <button type="button" class="profile-tab" data-tab="security">
+                <i class="fa-solid fa-shield-halved"></i> Change Password
+              </button>
+            </div>
+
+            <!-- TAB 1: DETAILS -->
+            <div class="tab-content active" id="tab-details">
+              <div class="form-alert" id="detailsAlert"></div>
+
+              <form id="profileDetailsForm">
+                <div class="info-grid">
+                  <div class="field-group">
+                    <label>Full Name</label>
+                    <input type="text" id="field-fullname" readonly>
+                  </div>
+
+                  <div class="field-group">
+                    <label>Staff ID / Employee No.</label>
+                    <input type="text" id="field-employee-id" readonly>
+                  </div>
+
+                  <div class="field-group">
+                    <label>Department / Office</label>
+                    <input type="text" id="field-dept" readonly>
+                  </div>
+
+                  <div class="field-group">
+                    <label>Designation / Position</label>
+                    <input type="text" id="field-designation" readonly>
+                  </div>
+
+                  <div class="field-group">
+                    <label>Official Email</label>
+                    <input type="email" id="field-email" required>
+                  </div>
+
+                  <div class="field-group">
+                    <label>Contact Phone Number</label>
+                    <input type="tel" id="field-phone" required placeholder="e.g. 011 258 1835">
+                  </div>
+                </div>
+
+                <div class="profile-save-row">
+                  <button type="submit" class="btn-primary" id="btnSaveDetails">
+                    <i class="fa-solid fa-floppy-disk"></i> Save Contact Details
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- TAB 2: CHANGE PASSWORD -->
+            <div class="tab-content" id="tab-security">
+              <div class="form-alert" id="passwordAlert"></div>
+
+              <form id="changePasswordForm">
+                <div class="info-grid">
+                  <div class="field-group" style="grid-column: 1 / -1;">
+                    <label>Current Password <span style="color:#ef4444;">*</span></label>
+                    <input type="password" id="currentPassword" required placeholder="Enter your current password">
+                  </div>
+
+                  <div class="field-group">
+                    <label>New Password <span style="color:#ef4444;">*</span></label>
+                    <input type="password" id="newPassword" required minlength="8" placeholder="Minimum 8 characters">
+                  </div>
+
+                  <div class="field-group">
+                    <label>Confirm New Password <span style="color:#ef4444;">*</span></label>
+                    <input type="password" id="confirmPassword" required minlength="8" placeholder="Re-enter new password">
+                  </div>
+                </div>
+
+                <div class="profile-save-row">
+                  <button type="submit" class="btn-primary" id="btnUpdatePassword">
+                    <i class="fa-solid fa-key"></i> Update Password
+                  </button>
+                </div>
+              </form>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <footer class="footer">
+        <div><i class="fa-solid fa-shield"></i> UNIGUARD SECURITY MANAGEMENT SYSTEM</div>
+        <div>UNIVERSITY OF COLOMBO, SRI LANKA</div>
+        <div>&copy; All rights reserved</div>
+      </footer>
+
+    </main>
+
+  </div>
+
+  <script src="../../auth.js"></script>
+  <script src="../shared/notif-widget.js"></script>
+  <script src="myprofile.js"></script>
+</body>
+</html>

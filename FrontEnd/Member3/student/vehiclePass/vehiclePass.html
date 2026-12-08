@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UniGuard - Vehicle Pass</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="../../shared/notif-widget.css">
+</head>
+<body>
+  <div class="dashboard-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div>
+        <div class="brand-header">
+          <div class="brand-logo">
+            <img src="../../images/logo.png" alt="" class="logopng">
+          </div>
+          <div class="brand-text">
+            <h2>UniGuard Security</h2>
+            <p>Student Portal</p>
+          </div>
+        </div>
+
+        <nav class="nav-menu">
+          <span class="menu-label">STUDENT SERVICES</span>
+          <a href="../dashboard/index.html" class="nav-item"><i class="fa-solid fa-house"></i> Dashboard</a>
+          <a href="../lostFound/lostFound.html" class="nav-item"><i class="fa-solid fa-box-archive"></i> Lost &amp; Found</a>
+          <a href="vehiclePass.html" class="nav-item active"><i class="fa-solid fa-car"></i> Vehicle Pass</a>
+          <a href="../reportIncident/reportIncident.html" class="nav-item"><i class="fa-solid fa-phone-volume"></i> Emergency Contact</a>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="btn-logout" onclick="if(window.Auth){Auth.logout();}else{window.location.href='../loginPage.html';}"><i class="fa-solid fa-power-off"></i> LOGOUT</button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-wrapper">
+
+      <header class="topbar">
+        <div class="welcome-greet">
+          <div class="welcome-icon"><i class="fa-solid fa-sun"></i></div>
+          <div class="welcome-text">
+            <span class="welcome-hi">Good day,</span>
+            <span class="welcome-name" id="topbar-welcome-name">Student</span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="time-display">
+            <span id="current-time" class="time-text">--:--:-- PM</span>
+            <span id="current-date" class="date-text">-- ---- ----</span>
+          </div>
+
+          <div class="notification-icon">
+            <i class="fa-regular fa-bell"></i>
+            <span class="badge" style="display:none;">0</span>
+          </div>
+
+          <a href="../myprofile.html" class="user-profile-link">
+          <div class="user-profile">
+            <img src="../../images/default-avatar.png" alt="Profile Avatar" class="avatar" id="topbar-avatar" onerror="this.src='https://ui-avatars.com/api/?name=Student&background=2563eb&color=fff'">
+            <div class="user-info">
+              <span class="user-name" id="topbar-user-name">Loading...</span>
+              <span class="user-role">STUDENT</span>
+            </div>
+          </div>
+          </a>
+        </div>
+      </header>
+
+      <div class="dashboard-content">
+
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Vehicle Pass Management</h1>
+          </div>
+          <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+            <button class="btn-primary" onclick="openRequestModal('standard')">
+              <i class="fa-solid fa-car-side"></i> Request Vehicle Pass
+            </button>
+            <button class="btn-primary" onclick="openRequestModal('night')" style="background: linear-gradient(135deg, #1e1b4b, #312e81); border: 1px solid #4338ca;">
+              <i class="fa-solid fa-moon"></i> Request Night Pass
+            </button>
+          </div>
+        </div>
+
+        <!-- CURRENT PASS DISPLAY -->
+        <div class="pass-card-wrap" id="current-pass-wrap">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- PASS HISTORY -->
+        <div class="table-card">
+          <div class="table-header">
+            <h3>MY VEHICLE PASS HISTORY</h3>
+          </div>
+          <div class="table-responsive">
+            <table class="custom-table" id="pass-table">
+              <thead>
+                <tr>
+                  <th>Vehicle No.</th>
+                  <th>Permit Type</th>
+                  <th>Sector / Scope</th>
+                  <th>Issued Date</th>
+                  <th>Expire / Period</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="pass-table-body">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+      <footer class="footer">
+        <div><i class="fa-solid fa-shield"></i> UNIGUARD SECURITY MANAGEMENT SYSTEM</div>
+        <div>UNIVERSITY OF COLOMBO, SRI LANKA</div>
+        <div>&copy; All rights reserved</div>
+      </footer>
+
+    </main>
+
+  </div>
+
+  <!-- REQUEST VEHICLE PASS MODAL -->
+  <div class="modal-overlay" id="requestModal">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3 id="requestModalTitle"><i class="fa-solid fa-car-side"></i> Request Vehicle Pass</h3>
+        <button class="close-btn" onclick="closeModal('requestModal')">&times;</button>
+      </div>
+      <form id="requestForm" onsubmit="handleRequestSubmit(event)">
+        <input type="hidden" id="pass-type" value="standard">
+
+        <div id="modalErrorMessage" style="display:none; background:#fee2e2; border:1px solid #f87171; color:#991b1b; padding:10px 14px; border-radius:8px; font-size:0.85rem; font-weight:600; margin-bottom:12px;"></div>
+
+        <div class="form-group">
+          <label>Vehicle Number</label>
+          <input type="text" id="vehicle-number" placeholder="e.g., WP CAB-2451" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Vehicle Type</label>
+            <select id="vehicle-type" required>
+              <option value="">-- Select Type --</option>
+              <option value="Car">Car</option>
+              <option value="Motorcycle">Motorcycle</option>
+              <option value="Van">Van</option>
+              <option value="Bicycle">Bicycle</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Purpose / Reason</label>
+            <input type="text" id="pass-reason" placeholder="e.g., Daily commute" required>
+          </div>
+        </div>
+
+        <!-- NIGHT VEHICLE PASS SPECIFIC FIELDS (MANDATORY SECTOR) -->
+        <div id="night-pass-fields" style="display:none; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:12px 14px; margin-bottom:14px;">
+          <div class="form-group" style="margin-bottom:10px;">
+            <label style="color:#1e1b4b; font-weight:700;">
+              Target Sector / Location <span style="color:#dc2626;">* (Mandatory for Night Pass)</span>
+            </label>
+            <select id="pass-sector" style="width:100%; padding:9px 12px; border:1px solid #94a3b8; border-radius:6px; font-size:0.9rem;">
+              <option value="">-- Select Target Sector --</option>
+              <option value="Main Gate Complex">Main Gate Complex</option>
+              <option value="UCSC Sector & Computer Labs">UCSC Sector & Computer Labs</option>
+              <option value="Science Block & Laboratories">Science Block & Laboratories</option>
+              <option value="Arts Faculty Complex">Arts Faculty Complex</option>
+              <option value="Administration Building">Administration Building</option>
+              <option value="Hostel Area & Perimeter">Hostel Area & Perimeter</option>
+              <option value="Main Library Complex">Main Library Complex</option>
+            </select>
+            <small style="color:#64748b; font-size:0.8rem; display:block; margin-top:4px;">Request will be directly sent to this Sector's Officer In Charge (OIC) for review.</small>
+          </div>
+
+          <div class="form-row" style="margin-bottom:10px;">
+            <div class="form-group" style="flex:1;">
+              <label style="font-weight:600; font-size:0.85rem;">Date of Visit</label>
+              <input type="date" id="night-date" style="padding:8px 10px; border:1px solid #94a3b8; border-radius:6px;">
+            </div>
+            <div class="form-group" style="flex:1;">
+              <label style="font-weight:600; font-size:0.85rem;">Permitted From</label>
+              <input type="time" id="night-start-time" value="20:00" style="padding:8px 10px; border:1px solid #94a3b8; border-radius:6px;">
+            </div>
+            <div class="form-group" style="flex:1;">
+              <label style="font-weight:600; font-size:0.85rem;">Valid Until</label>
+              <input type="time" id="night-end-time" value="06:00" style="padding:8px 10px; border:1px solid #94a3b8; border-radius:6px;">
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <label style="color:#1e1b4b; font-weight:700; font-size:0.85rem;">Pass Expiry Date <span style="color:#dc2626;">* (Max 3 Days)</span></label>
+              <span style="font-size:0.75rem; background:#e0e7ff; color:#3730a3; padding:2px 8px; border-radius:12px; font-weight:700;"><i class="fa-solid fa-clock"></i> Max 3 Days Validity</span>
+            </div>
+            <input type="date" id="night-expire-date" style="width:100%; padding:8px 10px; border:1px solid #94a3b8; border-radius:6px; font-weight:700;">
+            <small style="color:#64748b; font-size:0.75rem; display:block; margin-top:3px;"><i class="fa-solid fa-circle-info"></i> All night passes have an expiry date of at most 3 days. Once expired, the pass cannot be verified at security gates.</small>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" onclick="closeModal('requestModal')">Cancel</button>
+          <button type="submit" class="btn-primary">Submit Request</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="../../../auth.js"></script>
+  <script src="vehiclePass.js"></script>
+  <script src="../../shared/notif-widget.js"></script>
+<script>
+
+function updateGreeting() {
+  const elements = document.querySelectorAll(".welcome-hi");
+  if (!elements.length) return;
+  const hour = new Date().getHours();
+  let greetingText = "Good morning";
+  if (hour >= 12 && hour < 17) {
+    greetingText = "Good afternoon";
+  } else if (hour >= 17) {
+    greetingText = "Good evening";
+  }
+  elements.forEach((el) => {
+    const text = el.textContent || "";
+    const hasComma = text.trim().endsWith(",");
+    el.textContent = greetingText + (hasComma ? "," : "");
+  });
+}
+
+(function() { if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", updateGreeting); } else { updateGreeting(); } })();
+</script>
+</body>
+</html>
